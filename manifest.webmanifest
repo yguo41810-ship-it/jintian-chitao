@@ -1,0 +1,17 @@
+{
+  "name": "今天吃桃",
+  "short_name": "今天吃桃",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fff7f9",
+  "theme_color": "#fff1f5",
+  "description": "好好吃饭，桃气满满",
+  "icons": [
+    {
+      "src": "./peach.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
