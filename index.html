@@ -32,7 +32,7 @@ h1{font-size:23px;margin:2px 0 5px;letter-spacing:-.5px}.lead{font-size:13px;col
 <div class="panel" id="dailyPick"></div>
 <div class="section"><h3>常点店铺</h3><span class="hint">直达指定门店</span></div>
 <div id="shops"></div>
-<div class="note">以下按钮使用你提供的淘宝闪购门店 shopId 链接，目标为指定门店页面。实际能否唤起淘宝并正常打开，仍需在你的 iPhone 上验证。实时菜单和价格尚未接入。</div>
+<div class="note">以下按钮使用你提供的淘宝闪购门店 shopId 链接，目标为指定门店页面。已按淘宝唤端格式补齐 action 与 module 参数；仍需在你的 iPhone 上验证实际跳转。实时菜单和价格尚未接入。</div>
 </section>
 <section id="page-spend" class="page">
 <h1>吃饭花销</h1><p class="lead">先把每一餐记下来，账目才会越来越清楚。</p>
@@ -81,11 +81,11 @@ const STORE='jintianchitao_v2';
 const flashHomeLink='taobao://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fm.taobao.com%2Findex.htm';
 const defaultShops=['黄饷咖喱蛋包饭','Super Model超模厨房','临榆炸鸡腿','杨国福麻辣烫','霸王茶姬'];
 const shopLinks={
-'黄饷咖喱蛋包饭':'tbopen://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fh5.ele.me%2F2021001185671035%2Fpages%2Fele-takeout-index%2Fele-takeout-index%3FshopId%3DE17953545528472030297',
-'Super Model超模厨房':'tbopen://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fh5.ele.me%2F2021001185671035%2Fpages%2Fele-takeout-index%2Fele-takeout-index%3FshopId%3DE8517041972529929493',
-'临榆炸鸡腿':'tbopen://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fh5.ele.me%2F2021001185671035%2Fpages%2Fele-takeout-index%2Fele-takeout-index%3FshopId%3DE2347514020360819315',
-'杨国福麻辣烫':'tbopen://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fh5.ele.me%2F2021001185671035%2Fpages%2Fele-takeout-index%2Fele-takeout-index%3FshopId%3DE5765248726411365312',
-'霸王茶姬':'tbopen://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fh5.ele.me%2F2021001185671035%2Fpages%2Fele-takeout-index%2Fele-takeout-index%3FshopId%3DE5593963130614099104'
+'黄饷咖喱蛋包饭':'tbopen://m.taobao.com/tbopen/index.html?&action=ali.open.nav&module=h5&h5Url=https%3A%2F%2Fh5.ele.me%2F2021001185671035%2Fpages%2Fele-takeout-index%2Fele-takeout-index%3FshopId%3DE17953545528472030297',
+'Super Model超模厨房':'tbopen://m.taobao.com/tbopen/index.html?&action=ali.open.nav&module=h5&h5Url=https%3A%2F%2Fh5.ele.me%2F2021001185671035%2Fpages%2Fele-takeout-index%2Fele-takeout-index%3FshopId%3DE8517041972529929493',
+'临榆炸鸡腿':'tbopen://m.taobao.com/tbopen/index.html?&action=ali.open.nav&module=h5&h5Url=https%3A%2F%2Fh5.ele.me%2F2021001185671035%2Fpages%2Fele-takeout-index%2Fele-takeout-index%3FshopId%3DE2347514020360819315',
+'杨国福麻辣烫':'tbopen://m.taobao.com/tbopen/index.html?&action=ali.open.nav&module=h5&h5Url=https%3A%2F%2Fh5.ele.me%2F2021001185671035%2Fpages%2Fele-takeout-index%2Fele-takeout-index%3FshopId%3DE5765248726411365312',
+'霸王茶姬':'tbopen://m.taobao.com/tbopen/index.html?&action=ali.open.nav&module=h5&h5Url=https%3A%2F%2Fh5.ele.me%2F2021001185671035%2Fpages%2Fele-takeout-index%2Fele-takeout-index%3FshopId%3DE5593963130614099104'
 };
 let state=JSON.parse(localStorage.getItem(STORE)||'{}');
 state.orders=state.orders||[];state.dailyPick=state.dailyPick||{};state.prefs=state.prefs||{meal:20,week:170,spice:'香辣',cilantro:true,garlic:true};state.shopList=defaultShops;
@@ -121,7 +121,7 @@ const todays=state.orders.filter(o=>o.date===today),weekly=state.orders.filter(o
 const prevWeekStart=new Date(monday(now));prevWeekStart.setDate(prevWeekStart.getDate()-7);const prevWeekEnd=new Date(monday(now));prevWeekEnd.setDate(prevWeekEnd.getDate()-1);const prevStart=dateKey(prevWeekStart),prevEnd=dateKey(prevWeekEnd);const previousWeekly=state.orders.filter(o=>o.date>=prevStart&&o.date<=prevEnd);
 [['todaySpend',sum(todays)],['weekSpend',sum(weekly)],['monthSpend',sum(monthly)],['sToday',sum(todays)],['sWeek',sum(weekly)],['sMonth',sum(monthly)],['sTotal',sum(state.orders)],['sAvg',state.orders.length?sum(state.orders)/state.orders.length:0],['sCompare',sum(previousWeekly)]].forEach(([id,v])=>document.getElementById(id).textContent=money(v));
 document.getElementById('todayCount').textContent=todays.length+' 笔订单';document.getElementById('orderCount').textContent=state.orders.length+' 笔';document.getElementById('todayDate').textContent=now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'});
-const chosen=pickToday();document.getElementById('dailyPick').innerHTML='<div class="row"><div><div class="pick-title">'+esc(chosen)+'</div><div class="pick-desc">今天先从这家看看。根据常点名单轮换，避开昨天记录的店铺。点击后会在淘宝闪购内搜索这家店，结果中可能出现同名门店，请核对地址。</div></div><span class="shop-emoji">🍑</span></div><div class="actions"><button class="btn small" onclick="goPickedShop()">直达这家店 ↗</button><button class="btn ghost small" onclick="refreshPick()">换一家</button></div>';
+const chosen=pickToday();document.getElementById('dailyPick').innerHTML='<div class="row"><div><div class="pick-title">'+esc(chosen)+'</div><div class="pick-desc">今天先从这家看看。根据常点名单轮换，避开昨天记录的店铺。点击后尝试在淘宝闪购内打开你指定的门店页面。</div></div><span class="shop-emoji">🍑</span></div><div class="actions"><button class="btn small" onclick="goPickedShop()">直达这家店 ↗</button><button class="btn ghost small" onclick="refreshPick()">换一家</button></div>';
 document.getElementById('shops').innerHTML=defaultShops.map((shop,i)=>'<div class="panel shop"><div class="shop-emoji">'+['🍛','🍳','🍗','🍲','🧋'][i]+'</div><div><strong>'+shop+'</strong><small>指定门店直达</small></div><button class="btn light small" onclick="goShopByIndex('+i+')">打开 ↗</button></div>').join('');
 document.getElementById('orders').innerHTML=state.orders.length?state.orders.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(o=>'<div class="order row"><div><strong>'+esc(o.name)+'</strong><small>'+o.date+(o.shop?' · '+esc(o.shop):'')+'</small></div><span class="price">'+money(o.price)+'</span><button class="btn ghost small" onclick="removeOrder(\''+o.id+'\')">删除</button></div>').join(''):'<div class="empty">还没有记录，吃完第一顿就来记账吧 🍑</div>';
 }
