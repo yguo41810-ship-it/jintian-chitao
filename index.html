@@ -35,6 +35,7 @@ h1{font-size:23px;margin:2px 0 5px;letter-spacing:-.5px}.lead{font-size:13px;col
 <section id="page-spend" class="page">
 <h1>吃饭花销</h1><p class="lead">先把每一餐记下来，账目才会越来越清楚。</p>
 <div class="grid"><div class="stat"><b id="sToday">¥0</b><span>今日</span></div><div class="stat"><b id="sWeek">¥0</b><span>本周</span></div><div class="stat"><b id="sMonth">¥0</b><span>本月</span></div></div>
+<div class="section"><h3>消费概览</h3><span class="hint">根据本机记录计算</span></div><div class="grid"><div class="stat"><b id="sTotal">¥0</b><span>累计消费</span></div><div class="stat"><b id="sAvg">¥0</b><span>平均每餐</span></div><div class="stat"><b id="sCompare">¥0</b><span>上周消费</span></div></div>
 <div class="section"><h3>新增一笔</h3><span class="hint">保存在当前设备</span></div>
 <div class="panel">
 <div class="field"><label>吃了什么 / 店铺</label><input id="foodName" placeholder="例如：咖喱蛋包饭"></div>
@@ -79,7 +80,7 @@ const defaultShops=['黄饷咖喱蛋包饭','Super Model超模厨房','临榆炸
 let state=JSON.parse(localStorage.getItem(STORE)||'{}');
 state.orders=state.orders||[];state.prefs=state.prefs||{meal:20,week:170,spice:'香辣',cilantro:true,garlic:true};state.shopList=defaultShops;
 function persist(){localStorage.setItem(STORE,JSON.stringify(state));}
-function dateKey(d=new Date()){return d.toISOString().slice(0,10)}
+function dateKey(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
 function parseDate(s){return new Date(s+'T12:00:00')}
 function monday(d){let x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
 function sum(list){return list.reduce((a,o)=>a+Number(o.price||0),0)}
@@ -87,7 +88,8 @@ function money(n){return '¥'+Number(n).toFixed(2).replace(/\.00$/,'')}
 function render(){
 const now=new Date(),today=dateKey(),weekStart=dateKey(monday(now)),month=today.slice(0,7);
 const todays=state.orders.filter(o=>o.date===today),weekly=state.orders.filter(o=>o.date>=weekStart&&o.date<=today),monthly=state.orders.filter(o=>o.date.startsWith(month));
-[['todaySpend',sum(todays)],['weekSpend',sum(weekly)],['monthSpend',sum(monthly)],['sToday',sum(todays)],['sWeek',sum(weekly)],['sMonth',sum(monthly)]].forEach(([id,v])=>document.getElementById(id).textContent=money(v));
+const prevWeekStart=new Date(monday(now));prevWeekStart.setDate(prevWeekStart.getDate()-7);const prevWeekEnd=new Date(monday(now));prevWeekEnd.setDate(prevWeekEnd.getDate()-1);const prevStart=dateKey(prevWeekStart),prevEnd=dateKey(prevWeekEnd);const previousWeekly=state.orders.filter(o=>o.date>=prevStart&&o.date<=prevEnd);
+[['todaySpend',sum(todays)],['weekSpend',sum(weekly)],['monthSpend',sum(monthly)],['sToday',sum(todays)],['sWeek',sum(weekly)],['sMonth',sum(monthly)],['sTotal',sum(state.orders)],['sAvg',state.orders.length?sum(state.orders)/state.orders.length:0],['sCompare',sum(previousWeekly)]].forEach(([id,v])=>document.getElementById(id).textContent=money(v));
 document.getElementById('todayCount').textContent=todays.length+' 笔订单';document.getElementById('orderCount').textContent=state.orders.length+' 笔';document.getElementById('todayDate').textContent=now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'});
 document.getElementById('shops').innerHTML=defaultShops.map((s,i)=>'<div class="panel shop"><div class="shop-emoji">'+['🍛','🍳','🍗','🍲','🧋'][i]+'</div><div><strong>'+s+'</strong><small>常点店铺 · 菜单价格需以闪购页面为准</small></div><span class="tag">常点</span></div>').join('');
 document.getElementById('orders').innerHTML=state.orders.length?state.orders.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(o=>'<div class="order row"><div><strong>'+esc(o.name)+'</strong><small>'+o.date+'</small></div><span class="price">'+money(o.price)+'</span><button class="btn ghost small" onclick="removeOrder(\''+o.id+'\')">删除</button></div>').join(''):'<div class="empty">还没有记录，吃完第一顿就来记账吧 🍑</div>';
