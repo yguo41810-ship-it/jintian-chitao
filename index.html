@@ -13,7 +13,7 @@ h1{font-size:23px;margin:2px 0 5px;letter-spacing:-.5px}.lead{font-size:13px;col
 .hero{background:linear-gradient(135deg,#f8a6bb,#f5c1ce);border-radius:25px;padding:20px;color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"🍑";position:absolute;right:14px;top:12px;font-size:65px;opacity:.22;transform:rotate(15deg)}.hero small{opacity:.88}.hero h2{font-size:21px;margin:8px 0 5px;position:relative;z-index:1}.hero p{font-size:12px;opacity:.9;margin:0;position:relative;z-index:1}.hero button{margin-top:14px;background:#fff;color:var(--deep);border-radius:13px;padding:10px 15px;font-weight:750;position:relative;z-index:1}
 .section{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 11px}.section h3{font-size:16px;margin:0}.hint{font-size:11px;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#fff;border:1px solid var(--line);border-radius:17px;padding:13px 11px;box-shadow:0 3px 14px #f5dfe533}.stat b{font-size:19px;color:var(--deep);display:block}.stat span{font-size:11px;color:var(--muted)}
-.panel{background:#fff;border:1px solid var(--line);border-radius:19px;padding:15px;box-shadow:0 4px 16px #f5dfe522;margin-bottom:10px}.shop{display:flex;align-items:center;gap:11px}.shop-emoji{width:42px;height:42px;border-radius:14px;background:var(--pale);display:grid;place-items:center;font-size:22px}.shop strong{font-size:14px}.shop small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.tag{margin-left:auto;font-size:10px;color:var(--deep);background:#fff0f4;padding:6px 8px;border-radius:20px;white-space:nowrap}
+.panel{background:#fff;border:1px solid var(--line);border-radius:19px;padding:15px;box-shadow:0 4px 16px #f5dfe522;margin-bottom:10px}.shop{display:flex;align-items:center;gap:11px}.shop button{margin-left:auto;flex-shrink:0}.pick-title{font-size:16px;font-weight:800}.pick-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-top:6px}.shop-emoji{width:42px;height:42px;border-radius:14px;background:var(--pale);display:grid;place-items:center;font-size:22px}.shop strong{font-size:14px}.shop small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.tag{margin-left:auto;font-size:10px;color:var(--deep);background:#fff0f4;padding:6px 8px;border-radius:20px;white-space:nowrap}
 .note{font-size:12px;line-height:1.65;color:var(--muted);background:#fff7f9;border-radius:13px;padding:12px;margin-top:12px}
 .btn{background:var(--pink);color:white;border-radius:13px;padding:11px 14px;font-weight:750}.btn.light{background:#fff0f4;color:var(--deep)}.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--deep)}.btn.small{padding:8px 11px;font-size:12px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -28,7 +28,9 @@ h1{font-size:23px;margin:2px 0 5px;letter-spacing:-.5px}.lead{font-size:13px;col
 <div class="hero"><small>今日吃饭预算 · ¥20</small><h2>今天也要认真吃饭 ♡</h2><p>不吃香菜，不加蒜，香辣 / 中辣优先</p><button onclick="openVerified()">打开淘宝 App 首页 ↗</button></div>
 <div class="section"><h3>今天的花销</h3><span class="hint" id="todayCount">0 笔订单</span></div>
 <div class="grid"><div class="stat"><b id="todaySpend">¥0</b><span>今日已花</span></div><div class="stat"><b id="weekSpend">¥0</b><span>本周已花</span></div><div class="stat"><b id="monthSpend">¥0</b><span>本月已花</span></div></div>
-<div class="section"><h3>常点店铺</h3><span class="hint">口味收藏</span></div>
+<div class="section"><h3>今天给你挑一家</h3><span class="hint">按常点店铺轮换</span></div>
+<div class="panel" id="dailyPick"></div>
+<div class="section"><h3>常点店铺</h3><span class="hint">点按后打开淘宝</span></div>
 <div id="shops"></div>
 <div class="note">目前展示的是你提供过的常点店铺名单，不会伪造实时菜单、菜品价格或优惠。点击上方入口尝试直接唤起淘宝 App 首页；进入后可手动点击首页「闪购」。若未唤起，请先确认已安装淘宝 App。具体门店与价格以当前地址页面为准。</div>
 </section>
@@ -38,7 +40,8 @@ h1{font-size:23px;margin:2px 0 5px;letter-spacing:-.5px}.lead{font-size:13px;col
 <div class="section"><h3>消费概览</h3><span class="hint">根据本机记录计算</span></div><div class="grid"><div class="stat"><b id="sTotal">¥0</b><span>累计消费</span></div><div class="stat"><b id="sAvg">¥0</b><span>平均每餐</span></div><div class="stat"><b id="sCompare">¥0</b><span>上周消费</span></div></div>
 <div class="section"><h3>新增一笔</h3><span class="hint">保存在当前设备</span></div>
 <div class="panel">
-<div class="field"><label>吃了什么 / 店铺</label><input id="foodName" placeholder="例如：咖喱蛋包饭"></div>
+<div class="field"><label>吃了什么</label><input id="foodName" placeholder="例如：咖喱蛋包饭"></div>
+<div class="field"><label>店铺（可选）</label><select id="foodShop"><option value="">暂不选择</option><option>黄饷咖喱蛋包饭</option><option>Super Model超模厨房</option><option>临榆炸鸡腿</option><option>杨国福麻辣烫</option><option>霸王茶姬</option></select></div>
 <div class="field"><label>金额（元）</label><input id="foodPrice" type="number" min="0" step=".01" placeholder="20"></div>
 <div class="field"><label>日期</label><input id="foodDate" type="date"></div>
 <button class="btn" style="width:100%" onclick="addOrder()">记下这顿饭</button>
@@ -78,26 +81,45 @@ const STORE='jintianchitao_v2';
 const flashHomeLink='taobao://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fm.taobao.com%2Findex.htm';
 const defaultShops=['黄饷咖喱蛋包饭','Super Model超模厨房','临榆炸鸡腿','杨国福麻辣烫','霸王茶姬'];
 let state=JSON.parse(localStorage.getItem(STORE)||'{}');
-state.orders=state.orders||[];state.prefs=state.prefs||{meal:20,week:170,spice:'香辣',cilantro:true,garlic:true};state.shopList=defaultShops;
+state.orders=state.orders||[];state.dailyPick=state.dailyPick||{};state.prefs=state.prefs||{meal:20,week:170,spice:'香辣',cilantro:true,garlic:true};state.shopList=defaultShops;
 function persist(){localStorage.setItem(STORE,JSON.stringify(state));}
 function dateKey(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
 function parseDate(s){return new Date(s+'T12:00:00')}
 function monday(d){let x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
 function sum(list){return list.reduce((a,o)=>a+Number(o.price||0),0)}
 function money(n){return '¥'+Number(n).toFixed(2).replace(/\.00$/,'')}
+function pickToday(){
+ const today=dateKey(),yesterday=dateKey(new Date(Date.now()-86400000));
+ const lastOrder=state.orders.filter(o=>o.date===yesterday).slice(-1)[0];
+ const yesterdayShop=lastOrder?.shop||state.dailyPick[yesterday]||'';
+ let pool=defaultShops.filter(shop=>shop!==yesterdayShop);
+ if(!pool.length)pool=defaultShops;
+ if(!state.dailyPick[today]||!pool.includes(state.dailyPick[today]))state.dailyPick[today]=pool[Math.floor(Math.random()*pool.length)];
+ return state.dailyPick[today];
+}
+function refreshPick(){
+ const today=dateKey(),current=pickToday(),yesterday=dateKey(new Date(Date.now()-86400000));
+ const yesterdayShop=state.orders.filter(o=>o.date===yesterday).slice(-1)[0]?.shop||state.dailyPick[yesterday]||'';
+ let choices=defaultShops.filter(shop=>shop!==current&&shop!==yesterdayShop);
+ if(!choices.length)choices=defaultShops.filter(shop=>shop!==current);
+ state.dailyPick[today]=choices[Math.floor(Math.random()*choices.length)];
+ persist();render();
+}
+function goShop(){window.location.href=flashHomeLink}
 function render(){
 const now=new Date(),today=dateKey(),weekStart=dateKey(monday(now)),month=today.slice(0,7);
 const todays=state.orders.filter(o=>o.date===today),weekly=state.orders.filter(o=>o.date>=weekStart&&o.date<=today),monthly=state.orders.filter(o=>o.date.startsWith(month));
 const prevWeekStart=new Date(monday(now));prevWeekStart.setDate(prevWeekStart.getDate()-7);const prevWeekEnd=new Date(monday(now));prevWeekEnd.setDate(prevWeekEnd.getDate()-1);const prevStart=dateKey(prevWeekStart),prevEnd=dateKey(prevWeekEnd);const previousWeekly=state.orders.filter(o=>o.date>=prevStart&&o.date<=prevEnd);
 [['todaySpend',sum(todays)],['weekSpend',sum(weekly)],['monthSpend',sum(monthly)],['sToday',sum(todays)],['sWeek',sum(weekly)],['sMonth',sum(monthly)],['sTotal',sum(state.orders)],['sAvg',state.orders.length?sum(state.orders)/state.orders.length:0],['sCompare',sum(previousWeekly)]].forEach(([id,v])=>document.getElementById(id).textContent=money(v));
 document.getElementById('todayCount').textContent=todays.length+' 笔订单';document.getElementById('orderCount').textContent=state.orders.length+' 笔';document.getElementById('todayDate').textContent=now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'});
-document.getElementById('shops').innerHTML=defaultShops.map((s,i)=>'<div class="panel shop"><div class="shop-emoji">'+['🍛','🍳','🍗','🍲','🧋'][i]+'</div><div><strong>'+s+'</strong><small>常点店铺 · 菜单价格需以闪购页面为准</small></div><span class="tag">常点</span></div>').join('');
-document.getElementById('orders').innerHTML=state.orders.length?state.orders.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(o=>'<div class="order row"><div><strong>'+esc(o.name)+'</strong><small>'+o.date+'</small></div><span class="price">'+money(o.price)+'</span><button class="btn ghost small" onclick="removeOrder(\''+o.id+'\')">删除</button></div>').join(''):'<div class="empty">还没有记录，吃完第一顿就来记账吧 🍑</div>';
+const chosen=pickToday();document.getElementById('dailyPick').innerHTML='<div class="row"><div><div class="pick-title">'+esc(chosen)+'</div><div class="pick-desc">今天先从这家看看。根据常点名单轮换，避开昨天记录的店铺；实际营业、菜品和价格以淘宝闪购为准。</div></div><span class="shop-emoji">🍑</span></div><div class="actions"><button class="btn small" onclick="goShop()">去淘宝看看 ↗</button><button class="btn ghost small" onclick="refreshPick()">换一家</button></div>';
+document.getElementById('shops').innerHTML=defaultShops.map((shop,i)=>'<div class="panel shop"><div class="shop-emoji">'+['🍛','🍳','🍗','🍲','🧋'][i]+'</div><div><strong>'+shop+'</strong><small>常点店铺 · 点击打开淘宝后进入闪购</small></div><button class="btn light small" onclick="goShop()">打开 ↗</button></div>').join('');
+document.getElementById('orders').innerHTML=state.orders.length?state.orders.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(o=>'<div class="order row"><div><strong>'+esc(o.name)+'</strong><small>'+o.date+(o.shop?' · '+esc(o.shop):'')+'</small></div><span class="price">'+money(o.price)+'</span><button class="btn ghost small" onclick="removeOrder(\''+o.id+'\')">删除</button></div>').join(''):'<div class="empty">还没有记录，吃完第一顿就来记账吧 🍑</div>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showPage(name,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+name).classList.add('active');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===name));}
 function openVerified(){window.location.href=flashHomeLink}
-function addOrder(){const name=document.getElementById('foodName').value.trim(),price=Number(document.getElementById('foodPrice').value),date=document.getElementById('foodDate').value||dateKey();if(!name||!Number.isFinite(price)||price<=0){alert('请填写吃了什么和正确金额');return}state.orders.push({id:Date.now().toString(),name,price,date});persist();document.getElementById('foodName').value='';document.getElementById('foodPrice').value='';render()}
+function addOrder(){const name=document.getElementById('foodName').value.trim(),price=Number(document.getElementById('foodPrice').value),date=document.getElementById('foodDate').value||dateKey();if(!name||!Number.isFinite(price)||price<=0){alert('请填写吃了什么和正确金额');return}const shop=document.getElementById('foodShop').value;state.orders.push({id:Date.now().toString(),name,shop,price,date});persist();document.getElementById('foodName').value='';document.getElementById('foodPrice').value='';document.getElementById('foodShop').value='';render()}
 function removeOrder(id){state.orders=state.orders.filter(o=>o.id!==id);persist();render()}
 function clearOrders(){if(confirm('确定清空全部本机账单吗？此操作无法撤销。')){state.orders=[];persist();render()}}
 function savePrefs(){state.prefs={meal:Number(document.getElementById('budgetMeal').value)||20,week:Number(document.getElementById('budgetWeek').value)||170,spice:document.getElementById('spice').value,cilantro:document.getElementById('noCilantro').checked,garlic:document.getElementById('noGarlic').checked};persist();alert('口味设置已保存在本机 ♡')}
@@ -106,7 +128,7 @@ function setAvatar(e){let f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024
 function drawAvatar(){document.getElementById('avatar').innerHTML=state.avatar?'<img alt="头像" src="'+state.avatar+'">':'🍑'}
 function resetAvatar(){delete state.avatar;persist();drawAvatar()}
 async function askNotify(){if(!('Notification'in window)){document.getElementById('notifyState').textContent='此浏览器不支持通知';return}let p=await Notification.requestPermission();document.getElementById('notifyState').textContent=p==='granted'?'已允许通知（尚无定时推送服务）':'未授权通知'}
-function exportCSV(){let rows=[['日期','内容','金额'],...state.orders.map(o=>[o.date,o.name,o.price])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='今天吃桃账单.csv';a.click();URL.revokeObjectURL(a.href)}
+function exportCSV(){let rows=[['日期','内容','店铺','金额'],...state.orders.map(o=>[o.date,o.name,o.shop||'',o.price])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='今天吃桃账单.csv';a.click();URL.revokeObjectURL(a.href)}
 document.getElementById('foodDate').value=dateKey();loadPrefs();drawAvatar();render();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
