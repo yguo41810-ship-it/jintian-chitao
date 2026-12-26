@@ -30,9 +30,9 @@ h1{font-size:23px;margin:2px 0 5px;letter-spacing:-.5px}.lead{font-size:13px;col
 <div class="grid"><div class="stat"><b id="todaySpend">¥0</b><span>今日已花</span></div><div class="stat"><b id="weekSpend">¥0</b><span>本周已花</span></div><div class="stat"><b id="monthSpend">¥0</b><span>本月已花</span></div></div>
 <div class="section"><h3>今天给你挑一家</h3><span class="hint">按常点店铺轮换</span></div>
 <div class="panel" id="dailyPick"></div>
-<div class="section"><h3>常点店铺</h3><span class="hint">专属闪购链接待绑定</span></div>
+<div class="section"><h3>常点店铺</h3><span class="hint">淘宝闪购搜索</span></div>
 <div id="shops"></div>
-<div class="note">目前展示的是你提供过的常点店铺名单。店铺卡片不会再用淘宝首页链接冒充店铺直达链接。上方入口只负责打开淘宝 App 首页；进入后仍需手动进入「闪购」。各店专属链接尚未接入，实时菜单和价格也未接入。</div>
+<div class="note">目前展示的是你提供过的常点店铺名单。店铺按钮使用你提供的淘宝闪购搜索唤端链接，打开后进入对应关键词的搜索结果，不保证直接进入唯一门店；请核对门店名称和地址。实时菜单和价格尚未接入。</div>
 </section>
 <section id="page-spend" class="page">
 <h1>吃饭花销</h1><p class="lead">先把每一餐记下来，账目才会越来越清楚。</p>
@@ -67,7 +67,7 @@ h1{font-size:23px;margin:2px 0 5px;letter-spacing:-.5px}.lead{font-size:13px;col
 <h1>放到桌面</h1><p class="lead">把「今天吃桃」放在 iPhone 主屏幕，像 App 一样打开。</p>
 <div class="panel"><strong>iPhone 安装步骤</strong><div class="note">① 使用 Safari 打开部署后的网址<br>② 点击底部「分享」图标<br>③ 选择「添加到主屏幕」<br>④ 点击「添加」即可在桌面看到图标</div></div>
 <div class="panel"><strong>提醒功能状态</strong><p class="muted" style="font-size:12px;line-height:1.7">当前版本尚未接入可靠的工作日 11:50 定时推送服务。网页打开时申请通知权限，也不能保证 iPhone 在网页关闭后准时弹窗；不会把普通页面提示冒充系统提醒。</p><button class="btn ghost small" onclick="askNotify()">测试通知权限</button><span class="hint" id="notifyState"></span></div>
-<div class="panel"><strong>当前版本说明</strong><p class="muted" style="font-size:12px;line-height:1.8">已提供：桌面 PWA 基础、常点店铺展示、口味设置、本机记账、消费统计、CSV 导出。<br>待接入：各店专属闪购链接、闪购实时菜品与价格、自动读取订单、服务端定时提醒。</p></div>
+<div class="panel"><strong>当前版本说明</strong><p class="muted" style="font-size:12px;line-height:1.8">已提供：桌面 PWA 基础、常点店铺展示、口味设置、本机记账、消费统计、CSV 导出。<br>待完善：各店唯一门店直达链接、闪购实时菜品与价格、自动读取订单、服务端定时提醒。</p></div>
 </section>
 </main>
 <nav class="tabs"><div class="tabwrap">
@@ -80,6 +80,13 @@ h1{font-size:23px;margin:2px 0 5px;letter-spacing:-.5px}.lead{font-size:13px;col
 const STORE='jintianchitao_v2';
 const flashHomeLink='taobao://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fm.taobao.com%2Findex.htm';
 const defaultShops=['黄饷咖喱蛋包饭','Super Model超模厨房','临榆炸鸡腿','杨国福麻辣烫','霸王茶姬'];
+const shopLinks={
+'黄饷咖喱蛋包饭':'tbopen://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fh5.ele.me%2Fminisearch%2Fresult%3Fkeyword%3D%25E9%25BB%2584%25E9%25A5%25B7%25E5%2592%2596%25E5%2596%25B1%25E8%259B%258B%25E5%258C%2585%25E9%25A5%25AD',
+'Super Model超模厨房':'tbopen://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fh5.ele.me%2Fminisearch%2Fresult%3Fkeyword%3DSuper%2520Model%25E8%25B6%2585%25E6%25A8%25A1%25E5%258E%25A8%25E6%2588%25BF',
+'临榆炸鸡腿':'tbopen://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fh5.ele.me%2Fminisearch%2Fresult%3Fkeyword%3D%25E4%25B8%25B4%25E6%25A6%2586%25E7%2582%25B8%25E9%25B8%25A1%25E8%2585%25BF',
+'杨国福麻辣烫':'tbopen://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fh5.ele.me%2Fminisearch%2Fresult%3Fkeyword%3D%25E6%259D%25A8%25E5%259B%25BD%25E7%25A6%258F%25E9%25BA%25BB%25E8%25BE%25A3%25E7%2583%25AB',
+'霸王茶姬':'tbopen://m.taobao.com/tbopen/index.html?h5Url=https%3A%2F%2Fh5.ele.me%2Fminisearch%2Fresult%3Fkeyword%3D%25E9%259C%25B8%25E7%258E%258B%25E8%258C%25B6%25E5%25A7%25AC'
+};
 let state=JSON.parse(localStorage.getItem(STORE)||'{}');
 state.orders=state.orders||[];state.dailyPick=state.dailyPick||{};state.prefs=state.prefs||{meal:20,week:170,spice:'香辣',cilantro:true,garlic:true};state.shopList=defaultShops;
 function persist(){localStorage.setItem(STORE,JSON.stringify(state));}
@@ -105,15 +112,17 @@ function refreshPick(){
  state.dailyPick[today]=choices[Math.floor(Math.random()*choices.length)];
  persist();render();
 }
-function goShop(){window.location.href=flashHomeLink}
+function goShop(shop){window.location.href=shopLinks[shop]||flashHomeLink}
+function goPickedShop(){goShop(pickToday())}
+function goShopByIndex(i){goShop(defaultShops[Number(i)])}
 function render(){
 const now=new Date(),today=dateKey(),weekStart=dateKey(monday(now)),month=today.slice(0,7);
 const todays=state.orders.filter(o=>o.date===today),weekly=state.orders.filter(o=>o.date>=weekStart&&o.date<=today),monthly=state.orders.filter(o=>o.date.startsWith(month));
 const prevWeekStart=new Date(monday(now));prevWeekStart.setDate(prevWeekStart.getDate()-7);const prevWeekEnd=new Date(monday(now));prevWeekEnd.setDate(prevWeekEnd.getDate()-1);const prevStart=dateKey(prevWeekStart),prevEnd=dateKey(prevWeekEnd);const previousWeekly=state.orders.filter(o=>o.date>=prevStart&&o.date<=prevEnd);
 [['todaySpend',sum(todays)],['weekSpend',sum(weekly)],['monthSpend',sum(monthly)],['sToday',sum(todays)],['sWeek',sum(weekly)],['sMonth',sum(monthly)],['sTotal',sum(state.orders)],['sAvg',state.orders.length?sum(state.orders)/state.orders.length:0],['sCompare',sum(previousWeekly)]].forEach(([id,v])=>document.getElementById(id).textContent=money(v));
 document.getElementById('todayCount').textContent=todays.length+' 笔订单';document.getElementById('orderCount').textContent=state.orders.length+' 笔';document.getElementById('todayDate').textContent=now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'});
-const chosen=pickToday();document.getElementById('dailyPick').innerHTML='<div class="row"><div><div class="pick-title">'+esc(chosen)+'</div><div class="pick-desc">今天先从这家看看。根据常点名单轮换，避开昨天记录的店铺。该店的专属闪购链接尚未绑定。</div></div><span class="shop-emoji">🍑</span></div><div class="actions"><button class="btn small" onclick="goShop()">打开淘宝首页 ↗</button><button class="btn ghost small" onclick="refreshPick()">换一家</button></div>';
-document.getElementById('shops').innerHTML=defaultShops.map((shop,i)=>'<div class="panel shop"><div class="shop-emoji">'+['🍛','🍳','🍗','🍲','🧋'][i]+'</div><div><strong>'+shop+'</strong><small>尚未绑定这家店的专属淘宝闪购链接</small></div><span class="tag">待绑定</span></div>').join('');
+const chosen=pickToday();document.getElementById('dailyPick').innerHTML='<div class="row"><div><div class="pick-title">'+esc(chosen)+'</div><div class="pick-desc">今天先从这家看看。根据常点名单轮换，避开昨天记录的店铺。点击后会在淘宝闪购内搜索这家店，结果中可能出现同名门店，请核对地址。</div></div><span class="shop-emoji">🍑</span></div><div class="actions"><button class="btn small" onclick="goPickedShop()">闪购搜索这家店 ↗</button><button class="btn ghost small" onclick="refreshPick()">换一家</button></div>';
+document.getElementById('shops').innerHTML=defaultShops.map((shop,i)=>'<div class="panel shop"><div class="shop-emoji">'+['🍛','🍳','🍗','🍲','🧋'][i]+'</div><div><strong>'+shop+'</strong><small>点击搜索这家店</small></div><span class="tag">待绑定</span></div>').join('');
 document.getElementById('orders').innerHTML=state.orders.length?state.orders.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(o=>'<div class="order row"><div><strong>'+esc(o.name)+'</strong><small>'+o.date+(o.shop?' · '+esc(o.shop):'')+'</small></div><span class="price">'+money(o.price)+'</span><button class="btn ghost small" onclick="removeOrder(\''+o.id+'\')">删除</button></div>').join(''):'<div class="empty">还没有记录，吃完第一顿就来记账吧 🍑</div>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
