@@ -146,17 +146,17 @@ function resetAvatar(){delete state.avatar;persist();drawAvatar()}
 async function askNotify(){if(!('Notification'in window)){document.getElementById('notifyState').textContent='此浏览器不支持通知';return}let p=await Notification.requestPermission();document.getElementById('notifyState').textContent=p==='granted'?'已允许通知（尚无定时推送服务）':'未授权通知'}
 function parseCSV(text){
  const rows=[];let row=[],cell='',quoted=false;
- for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];if(ch==='"'&&quoted&&next==='"'){cell+='"';i++}else if(ch==='"'){quoted=!quoted}else if((ch===','||ch==='\\t')&&!quoted){row.push(cell);cell=''}else if((ch==='\\n'||ch==='\\r')&&!quoted){if(ch==='\\r'&&next==='\\n')i++;row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);row=[];cell=''}else cell+=ch}
+ for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];if(ch==='"'&&quoted&&next==='"'){cell+='"';i++}else if(ch==='"'){quoted=!quoted}else if((ch===','||ch==='\t')&&!quoted){row.push(cell);cell=''}else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&next==='\n')i++;row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);row=[];cell=''}else cell+=ch}
  row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);return rows;
 }
-function findCol(headers,keys){return headers.findIndex(h=>keys.some(k=>String(h).replace(/[\\s_：:（）()【】]/g,'').toLowerCase().includes(k)))}
+function findCol(headers,keys){return headers.findIndex(h=>keys.some(k=>String(h).replace(/[\s_：:（）()【】]/g,'').toLowerCase().includes(k)))}
 function importOrdersFile(){
  const file=document.getElementById('orderFile').files[0],out=document.getElementById('importResult');
  if(!file){out.textContent='请先选择 CSV 或 TXT 文件。';return}
  const reader=new FileReader();
  reader.onload=()=>{
   try{
-   const raw=String(reader.result||'').replace(/^\\uFEFF/,'');
+   const raw=String(reader.result||'').replace(/^\uFEFF/,'');
    const rows=parseCSV(raw);if(rows.length<2)throw new Error('文件没有可读取的数据行');
    const headers=rows[0].map(v=>String(v).trim());
    const dateI=findCol(headers,['订单创建时间','创建时间','付款时间','下单时间','交易时间','日期']);
@@ -168,9 +168,9 @@ function importOrdersFile(){
    const imported=[];let skipped=0;
    for(const cells of rows.slice(1)){
     const get=i=>i>=0?String(cells[i]??'').trim():'';
-    let name=get(nameI),priceText=get(priceI).replace(/[￥¥,，元\\s]/g,'');
+    let name=get(nameI),priceText=get(priceI).replace(/[￥¥,，元\s]/g,'');
     let price=Number(priceText);if(!name||!Number.isFinite(price)||price<=0){skipped++;continue}
-    let dateText=get(dateI),match=dateText.match(/(20\\d{2})[-/.年](\\d{1,2})[-/.月](\\d{1,2})/);
+    let dateText=get(dateI),match=dateText.match(/(20\d{2})[-/.年](\d{1,2})[-/.月](\d{1,2})/);
     let date=match?match[1]+'-'+String(match[2]).padStart(2,'0')+'-'+String(match[3]).padStart(2,'0'):dateKey();
     let shop=get(shopI),orderNo=get(idI);
     let signature=orderNo||[date,name,shop,price.toFixed(2)].join('|');
