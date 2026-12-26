@@ -46,9 +46,16 @@ h1{font-size:23px;margin:2px 0 5px;letter-spacing:-.5px}.lead{font-size:13px;col
 <div class="field"><label>日期</label><input id="foodDate" type="date"></div>
 <button class="btn" style="width:100%" onclick="addOrder()">记下这顿饭</button>
 </div>
+<div class="section"><h3>导入订单文件</h3><span class="hint">CSV / TXT</span></div>
+<div class="panel">
+<p class="muted" style="font-size:12px;line-height:1.7;margin-top:0">如果淘宝或账单工具能导出 CSV，可以在这里导入。会尝试识别订单日期、商品名称、店铺和实付款；无法识别的文件不会写入账单。</p>
+<div class="field"><label>选择订单文件（CSV / TXT）</label><input id="orderFile" type="file" accept=".csv,.txt,text/csv,text/plain"></div>
+<div id="importResult" class="muted" style="font-size:12px;line-height:1.7"></div>
+<div class="actions"><button class="btn light small" onclick="importOrdersFile()">读取并导入</button><button class="btn ghost small" onclick="document.getElementById('orderFile').value='';document.getElementById('importResult').textContent=''">清除选择</button></div>
+</div>
 <div class="section"><h3>账单记录</h3><span class="hint" id="orderCount">0 笔</span></div><div class="panel" id="orders"><div class="empty">还没有记录，吃完第一顿就来记账吧 🍑</div></div>
 <div class="actions"><button class="btn ghost small" onclick="exportCSV()">导出 CSV 账单</button><button class="btn ghost small" onclick="clearOrders()">清空记录</button></div>
-<div class="note">当前版本需要手动记账；尚未接入淘宝闪购个人订单读取接口，因此不会自动导入订单。数据保存在本机浏览器，清除浏览器数据可能导致记录丢失。</div>
+<div class="note">当前支持手动记账和 CSV / TXT 文件导入；尚未接入淘宝闪购个人订单读取接口。导入记录保存在本机浏览器，清除浏览器数据可能导致记录丢失。淘宝官方买家订单接口虽存在，但没有确认能覆盖闪购订单。<a href="https://developer.alibaba.com/docs/api.htm?apiId=45" target="_blank" rel="noopener" style="color:var(--deep)">查看官方接口说明</a></div>
 </section>
 <section id="page-taste" class="page">
 <h1>我的口味</h1><p class="lead">把偏好调好，之后推荐才更懂你。</p>
@@ -137,7 +144,48 @@ function setAvatar(e){let f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024
 function drawAvatar(){document.getElementById('avatar').innerHTML=state.avatar?'<img alt="头像" src="'+state.avatar+'">':'🍑'}
 function resetAvatar(){delete state.avatar;persist();drawAvatar()}
 async function askNotify(){if(!('Notification'in window)){document.getElementById('notifyState').textContent='此浏览器不支持通知';return}let p=await Notification.requestPermission();document.getElementById('notifyState').textContent=p==='granted'?'已允许通知（尚无定时推送服务）':'未授权通知'}
-function exportCSV(){let rows=[['日期','内容','店铺','金额'],...state.orders.map(o=>[o.date,o.name,o.shop||'',o.price])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='今天吃桃账单.csv';a.click();URL.revokeObjectURL(a.href)}
+function parseCSV(text){
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];if(ch==='"'&&quoted&&next==='"'){cell+='"';i++}else if(ch==='"'){quoted=!quoted}else if((ch===','||ch==='\\t')&&!quoted){row.push(cell);cell=''}else if((ch==='\\n'||ch==='\\r')&&!quoted){if(ch==='\\r'&&next==='\\n')i++;row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);row=[];cell=''}else cell+=ch}
+ row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);return rows;
+}
+function findCol(headers,keys){return headers.findIndex(h=>keys.some(k=>String(h).replace(/[\\s_：:（）()【】]/g,'').toLowerCase().includes(k)))}
+function importOrdersFile(){
+ const file=document.getElementById('orderFile').files[0],out=document.getElementById('importResult');
+ if(!file){out.textContent='请先选择 CSV 或 TXT 文件。';return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const raw=String(reader.result||'').replace(/^\\uFEFF/,'');
+   const rows=parseCSV(raw);if(rows.length<2)throw new Error('文件没有可读取的数据行');
+   const headers=rows[0].map(v=>String(v).trim());
+   const dateI=findCol(headers,['订单创建时间','创建时间','付款时间','下单时间','交易时间','日期']);
+   const nameI=findCol(headers,['商品名称','商品标题','宝贝标题','商品','内容','菜品']);
+   const shopI=findCol(headers,['店铺名称','店铺','商家名称','商家','卖家昵称']);
+   const priceI=findCol(headers,['实付款','实付金额','订单金额','支付金额','付款金额','金额','总金额']);
+   const idI=findCol(headers,['订单编号','订单号','交易订单号','交易编号']);
+   if(nameI<0||priceI<0)throw new Error('没识别到商品名称或实付款列。请确认文件包含表头，并使用 CSV 格式。');
+   const imported=[];let skipped=0;
+   for(const cells of rows.slice(1)){
+    const get=i=>i>=0?String(cells[i]??'').trim():'';
+    let name=get(nameI),priceText=get(priceI).replace(/[￥¥,，元\\s]/g,'');
+    let price=Number(priceText);if(!name||!Number.isFinite(price)||price<=0){skipped++;continue}
+    let dateText=get(dateI),match=dateText.match(/(20\\d{2})[-/.年](\\d{1,2})[-/.月](\\d{1,2})/);
+    let date=match?match[1]+'-'+String(match[2]).padStart(2,'0')+'-'+String(match[3]).padStart(2,'0'):dateKey();
+    let shop=get(shopI),orderNo=get(idI);
+    let signature=orderNo||[date,name,shop,price.toFixed(2)].join('|');
+    if(state.orders.some(o=>(o.importKey||[o.date,o.name,o.shop||'',Number(o.price).toFixed(2)].join('|'))===signature)){skipped++;continue}
+    imported.push({id:'imp-'+Date.now()+'-'+Math.random().toString(36).slice(2),date,name,shop,price,orderNo,importKey:signature});
+   }
+   if(!imported.length){out.textContent='没有新增记录。可能文件格式未识别，或这些订单已导入。跳过 '+skipped+' 行。';return}
+   state.orders.push(...imported);persist();render();
+   out.textContent='成功导入 '+imported.length+' 笔，跳过 '+skipped+' 行。已保存到本机账单。';
+  }catch(e){out.textContent='导入失败：'+e.message}
+ };
+ reader.onerror=()=>out.textContent='文件读取失败，请重新选择。';
+ reader.readAsText(file);
+}
+function exportCSV(){let rows=[['日期','内容','店铺','金额','订单编号'],...state.orders.map(o=>[o.date,o.name,o.shop||'',o.price,o.orderNo||''])];let csv='\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='今天吃桃账单.csv';a.click();URL.revokeObjectURL(a.href)}
 document.getElementById('foodDate').value=dateKey();loadPrefs();drawAvatar();render();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
