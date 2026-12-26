@@ -25,14 +25,14 @@ h1{font-size:23px;margin:2px 0 5px;letter-spacing:-.5px}.lead{font-size:13px;col
 <header><div class="avatar" id="avatar">🍑</div><div><div class="brand">今天吃桃 <span>🍑</span></div><div class="sub">好好吃饭，桃气满满</div></div><div class="date" id="todayDate"></div></header>
 <section id="page-today" class="page active">
 <h1>今天想吃点什么？</h1><p class="lead">不纠结啦，帮你把选择变简单。</p>
-<div class="hero"><small>今日吃饭预算 · ¥20</small><h2>今天也要认真吃饭 ♡</h2><p>不吃香菜，不加蒜，香辣 / 中辣优先</p><button onclick="openVerified()">打开淘宝 App 首页 ↗</button></div>
+<div class="hero"><small>今日吃饭预算 · ¥20</small><h2>今天也要认真吃饭 ♡</h2><p>不吃香菜，不加蒜，香辣 / 中辣优先</p><button onclick="openVerified()">打开淘宝 App ↗</button></div>
 <div class="section"><h3>今天的花销</h3><span class="hint" id="todayCount">0 笔订单</span></div>
 <div class="grid"><div class="stat"><b id="todaySpend">¥0</b><span>今日已花</span></div><div class="stat"><b id="weekSpend">¥0</b><span>本周已花</span></div><div class="stat"><b id="monthSpend">¥0</b><span>本月已花</span></div></div>
 <div class="section"><h3>今天给你挑一家</h3><span class="hint">按常点店铺轮换</span></div>
 <div class="panel" id="dailyPick"></div>
-<div class="section"><h3>常点店铺</h3><span class="hint">点按后打开淘宝</span></div>
+<div class="section"><h3>常点店铺</h3><span class="hint">专属闪购链接待绑定</span></div>
 <div id="shops"></div>
-<div class="note">目前展示的是你提供过的常点店铺名单，不会伪造实时菜单、菜品价格或优惠。点击上方入口尝试直接唤起淘宝 App 首页；进入后可手动点击首页「闪购」。若未唤起，请先确认已安装淘宝 App。具体门店与价格以当前地址页面为准。</div>
+<div class="note">目前展示的是你提供过的常点店铺名单。店铺卡片不会再用淘宝首页链接冒充店铺直达链接。上方入口只负责打开淘宝 App 首页；进入后仍需手动进入「闪购」。各店专属链接尚未接入，实时菜单和价格也未接入。</div>
 </section>
 <section id="page-spend" class="page">
 <h1>吃饭花销</h1><p class="lead">先把每一餐记下来，账目才会越来越清楚。</p>
@@ -67,7 +67,7 @@ h1{font-size:23px;margin:2px 0 5px;letter-spacing:-.5px}.lead{font-size:13px;col
 <h1>放到桌面</h1><p class="lead">把「今天吃桃」放在 iPhone 主屏幕，像 App 一样打开。</p>
 <div class="panel"><strong>iPhone 安装步骤</strong><div class="note">① 使用 Safari 打开部署后的网址<br>② 点击底部「分享」图标<br>③ 选择「添加到主屏幕」<br>④ 点击「添加」即可在桌面看到图标</div></div>
 <div class="panel"><strong>提醒功能状态</strong><p class="muted" style="font-size:12px;line-height:1.7">当前版本尚未接入可靠的工作日 11:50 定时推送服务。网页打开时申请通知权限，也不能保证 iPhone 在网页关闭后准时弹窗；不会把普通页面提示冒充系统提醒。</p><button class="btn ghost small" onclick="askNotify()">测试通知权限</button><span class="hint" id="notifyState"></span></div>
-<div class="panel"><strong>当前版本说明</strong><p class="muted" style="font-size:12px;line-height:1.8">已提供：桌面 PWA 基础、常点店铺展示、口味设置、本机记账、消费统计、CSV 导出。<br>待接入：闪购实时菜品与价格、自动读取订单、稳定的多店铺深链、服务端定时提醒。</p></div>
+<div class="panel"><strong>当前版本说明</strong><p class="muted" style="font-size:12px;line-height:1.8">已提供：桌面 PWA 基础、常点店铺展示、口味设置、本机记账、消费统计、CSV 导出。<br>待接入：各店专属闪购链接、闪购实时菜品与价格、自动读取订单、服务端定时提醒。</p></div>
 </section>
 </main>
 <nav class="tabs"><div class="tabwrap">
@@ -112,8 +112,8 @@ const todays=state.orders.filter(o=>o.date===today),weekly=state.orders.filter(o
 const prevWeekStart=new Date(monday(now));prevWeekStart.setDate(prevWeekStart.getDate()-7);const prevWeekEnd=new Date(monday(now));prevWeekEnd.setDate(prevWeekEnd.getDate()-1);const prevStart=dateKey(prevWeekStart),prevEnd=dateKey(prevWeekEnd);const previousWeekly=state.orders.filter(o=>o.date>=prevStart&&o.date<=prevEnd);
 [['todaySpend',sum(todays)],['weekSpend',sum(weekly)],['monthSpend',sum(monthly)],['sToday',sum(todays)],['sWeek',sum(weekly)],['sMonth',sum(monthly)],['sTotal',sum(state.orders)],['sAvg',state.orders.length?sum(state.orders)/state.orders.length:0],['sCompare',sum(previousWeekly)]].forEach(([id,v])=>document.getElementById(id).textContent=money(v));
 document.getElementById('todayCount').textContent=todays.length+' 笔订单';document.getElementById('orderCount').textContent=state.orders.length+' 笔';document.getElementById('todayDate').textContent=now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'});
-const chosen=pickToday();document.getElementById('dailyPick').innerHTML='<div class="row"><div><div class="pick-title">'+esc(chosen)+'</div><div class="pick-desc">今天先从这家看看。根据常点名单轮换，避开昨天记录的店铺；实际营业、菜品和价格以淘宝闪购为准。</div></div><span class="shop-emoji">🍑</span></div><div class="actions"><button class="btn small" onclick="goShop()">去淘宝看看 ↗</button><button class="btn ghost small" onclick="refreshPick()">换一家</button></div>';
-document.getElementById('shops').innerHTML=defaultShops.map((shop,i)=>'<div class="panel shop"><div class="shop-emoji">'+['🍛','🍳','🍗','🍲','🧋'][i]+'</div><div><strong>'+shop+'</strong><small>常点店铺 · 点击打开淘宝后进入闪购</small></div><button class="btn light small" onclick="goShop()">打开 ↗</button></div>').join('');
+const chosen=pickToday();document.getElementById('dailyPick').innerHTML='<div class="row"><div><div class="pick-title">'+esc(chosen)+'</div><div class="pick-desc">今天先从这家看看。根据常点名单轮换，避开昨天记录的店铺。该店的专属闪购链接尚未绑定。</div></div><span class="shop-emoji">🍑</span></div><div class="actions"><button class="btn small" onclick="goShop()">打开淘宝首页 ↗</button><button class="btn ghost small" onclick="refreshPick()">换一家</button></div>';
+document.getElementById('shops').innerHTML=defaultShops.map((shop,i)=>'<div class="panel shop"><div class="shop-emoji">'+['🍛','🍳','🍗','🍲','🧋'][i]+'</div><div><strong>'+shop+'</strong><small>尚未绑定这家店的专属淘宝闪购链接</small></div><span class="tag">待绑定</span></div>').join('');
 document.getElementById('orders').innerHTML=state.orders.length?state.orders.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(o=>'<div class="order row"><div><strong>'+esc(o.name)+'</strong><small>'+o.date+(o.shop?' · '+esc(o.shop):'')+'</small></div><span class="price">'+money(o.price)+'</span><button class="btn ghost small" onclick="removeOrder(\''+o.id+'\')">删除</button></div>').join(''):'<div class="empty">还没有记录，吃完第一顿就来记账吧 🍑</div>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
