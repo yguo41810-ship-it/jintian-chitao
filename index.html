@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff4f7"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>今天吃桃 🍑</title><link rel="manifest" href="./manifest.webmanifest">
+<style>
+:root{--pink:#f28eaa;--deep:#d95e86;--pale:#fff1f5;--ink:#493b40;--muted:#9b8990;--line:#f5e2e8;--white:#fff;--green:#7eaa8b;--shadow:0 8px 26px #e9b9c833}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#fff5f7 0,#fff9fa 260px,#fff 100%);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit}button{border:0;cursor:pointer}.app{max-width:560px;margin:auto;min-height:100vh;padding:20px 17px 30px}
+header{display:flex;align-items:center;gap:12px;padding:8px 2px 20px}.avatar{width:48px;height:48px;border-radius:18px;background:#ffe1e9;display:grid;place-items:center;font-size:27px;overflow:hidden;flex-shrink:0}.avatar img{width:100%;height:100%;object-fit:cover}.brand{font-weight:850;font-size:21px;letter-spacing:.3px}.sub{font-size:12px;color:var(--muted);margin-top:3px}.date{margin-left:auto;font-size:12px;color:var(--muted);text-align:right}
+h1{font-size:23px;margin:2px 0 5px;letter-spacing:-.5px}.lead{font-size:13px;color:var(--muted);margin:0 0 17px}
+.hero{background:linear-gradient(135deg,#f8a6bb,#f5c1ce);border-radius:25px;padding:20px;color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"🍑";position:absolute;right:14px;top:12px;font-size:65px;opacity:.22;transform:rotate(15deg)}.hero small{opacity:.88}.hero h2{font-size:21px;margin:8px 0 5px;position:relative;z-index:1}.hero p{font-size:12px;opacity:.9;margin:0;position:relative;z-index:1}.hero button{margin-top:14px;background:#fff;color:var(--deep);border-radius:13px;padding:10px 15px;font-weight:750;position:relative;z-index:1}
+.section{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 11px}.section h3{font-size:16px;margin:0}.hint{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#fff;border:1px solid var(--line);border-radius:17px;padding:13px 11px;box-shadow:0 3px 14px #f5dfe533}.stat b{font-size:19px;color:var(--deep);display:block}.stat span{font-size:11px;color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:19px;padding:15px;box-shadow:0 4px 16px #f5dfe522;margin-bottom:10px}.shop{display:flex;align-items:center;gap:11px}.shop-emoji{width:42px;height:42px;border-radius:14px;background:var(--pale);display:grid;place-items:center;font-size:22px}.shop strong{font-size:14px}.shop small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.tag{margin-left:auto;font-size:10px;color:var(--deep);background:#fff0f4;padding:6px 8px;border-radius:20px;white-space:nowrap}
+.note{font-size:12px;line-height:1.65;color:var(--muted);background:#fff7f9;border-radius:13px;padding:12px;margin-top:12px}
+.btn{background:var(--pink);color:white;border-radius:13px;padding:11px 14px;font-weight:750}.btn.light{background:#fff0f4;color:var(--deep)}.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--deep)}.btn.small{padding:8px 11px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.field{margin:11px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.field input,.field select{width:100%;border:1px solid var(--line);background:#fffafb;border-radius:12px;padding:12px;color:var(--ink);outline:none}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:10}.tabwrap{width:min(560px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tab{background:transparent;color:#a7979d;border-radius:13px;padding:7px 2px;font-size:10px}.tab i{font-style:normal;font-size:19px;display:block;margin-bottom:3px}.tab.active{background:#fff0f4;color:var(--deep);font-weight:800}
+.page{display:none}.page.active{display:block}.empty{text-align:center;padding:24px 10px;color:var(--muted);font-size:12px;line-height:1.7}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.order{border-bottom:1px solid #f8edf0;padding:11px 0}.order:last-child{border:0}.order strong{font-size:13px}.order small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.price{font-weight:800;color:var(--deep)}.chip{display:inline-block;background:#fff0f4;color:var(--deep);border-radius:20px;padding:5px 9px;font-size:11px;margin:3px 4px 3px 0}.muted{color:var(--muted)}.danger{color:#c65d75}.hidden{display:none!important}
+</style></head>
+<body><main class="app">
+<header><div class="avatar" id="avatar">🍑</div><div><div class="brand">今天吃桃 <span>🍑</span></div><div class="sub">好好吃饭，桃气满满</div></div><div class="date" id="todayDate"></div></header>
+<section id="page-today" class="page active">
+<h1>今天想吃点什么？</h1><p class="lead">不纠结啦，帮你把选择变简单。</p>
+<div class="hero"><small>今日吃饭预算 · ¥20</small><h2>今天也要认真吃饭 ♡</h2><p>不吃香菜，不加蒜，香辣 / 中辣优先</p><button onclick="openVerified()">打开淘宝闪购入口 ↗</button></div>
+<div class="section"><h3>今天的花销</h3><span class="hint" id="todayCount">0 笔订单</span></div>
+<div class="grid"><div class="stat"><b id="todaySpend">¥0</b><span>今日已花</span></div><div class="stat"><b id="weekSpend">¥0</b><span>本周已花</span></div><div class="stat"><b id="monthSpend">¥0</b><span>本月已花</span></div></div>
+<div class="section"><h3>常点店铺</h3><span class="hint">口味收藏</span></div>
+<div id="shops"></div>
+<div class="note">目前展示的是你提供过的常点店铺名单，不会伪造实时菜单、菜品价格或优惠。点击上方入口会打开你之前验证过的淘宝闪购分享链接。</div>
+</section>
+<section id="page-spend" class="page">
+<h1>吃饭花销</h1><p class="lead">先把每一餐记下来，账目才会越来越清楚。</p>
+<div class="grid"><div class="stat"><b id="sToday">¥0</b><span>今日</span></div><div class="stat"><b id="sWeek">¥0</b><span>本周</span></div><div class="stat"><b id="sMonth">¥0</b><span>本月</span></div></div>
+<div class="section"><h3>新增一笔</h3><span class="hint">保存在当前设备</span></div>
+<div class="panel">
+<div class="field"><label>吃了什么 / 店铺</label><input id="foodName" placeholder="例如：咖喱蛋包饭"></div>
+<div class="field"><label>金额（元）</label><input id="foodPrice" type="number" min="0" step=".01" placeholder="20"></div>
+<div class="field"><label>日期</label><input id="foodDate" type="date"></div>
+<button class="btn" style="width:100%" onclick="addOrder()">记下这顿饭</button>
+</div>
+<div class="section"><h3>账单记录</h3><span class="hint" id="orderCount">0 笔</span></div><div class="panel" id="orders"><div class="empty">还没有记录，吃完第一顿就来记账吧 🍑</div></div>
+<div class="actions"><button class="btn ghost small" onclick="exportCSV()">导出 CSV 账单</button><button class="btn ghost small" onclick="clearOrders()">清空记录</button></div>
+<div class="note">当前版本需要手动记账；尚未接入淘宝闪购个人订单读取接口，因此不会自动导入订单。数据保存在本机浏览器，清除浏览器数据可能导致记录丢失。</div>
+</section>
+<section id="page-taste" class="page">
+<h1>我的口味</h1><p class="lead">把偏好调好，之后推荐才更懂你。</p>
+<div class="panel">
+<div class="field"><label>单餐预算（元）</label><input id="budgetMeal" type="number" min="1" value="20"></div>
+<div class="field"><label>每周预算（元）</label><input id="budgetWeek" type="number" min="1" value="170"></div>
+<div class="field"><label>喜欢的辣度</label><select id="spice"><option>香辣</option><option>中辣</option><option>微辣</option><option>不辣</option><option>特辣</option></select></div>
+<div class="field"><label>忌口 / 不添加</label><div><label><input type="checkbox" id="noCilantro" checked> 不要香菜</label>　<label><input type="checkbox" id="noGarlic" checked> 不要蒜</label></div></div>
+<button class="btn" style="width:100%" onclick="savePrefs()">保存口味设置</button>
+</div>
+<div class="section"><h3>头像</h3><span class="hint">从相册更换</span></div>
+<div class="panel"><div class="row"><span class="muted" style="font-size:12px">选择你喜欢的照片作为头像</span><label class="btn light small" for="avatarFile">选择照片</label></div><input class="hidden" id="avatarFile" type="file" accept="image/*" onchange="setAvatar(event)"><button class="btn ghost small" style="margin-top:10px" onclick="resetAvatar()">恢复桃子头像</button></div>
+<div class="note">你的口味设置和头像只保存在这台设备上，不会上传。</div>
+</section>
+<section id="page-home" class="page">
+<h1>放到桌面</h1><p class="lead">把「今天吃桃」放在 iPhone 主屏幕，像 App 一样打开。</p>
+<div class="panel"><strong>iPhone 安装步骤</strong><div class="note">① 使用 Safari 打开部署后的网址<br>② 点击底部「分享」图标<br>③ 选择「添加到主屏幕」<br>④ 点击「添加」即可在桌面看到图标</div></div>
+<div class="panel"><strong>提醒功能状态</strong><p class="muted" style="font-size:12px;line-height:1.7">当前版本尚未接入可靠的工作日 11:50 定时推送服务。网页打开时申请通知权限，也不能保证 iPhone 在网页关闭后准时弹窗；不会把普通页面提示冒充系统提醒。</p><button class="btn ghost small" onclick="askNotify()">测试通知权限</button><span class="hint" id="notifyState"></span></div>
+<div class="panel"><strong>当前版本说明</strong><p class="muted" style="font-size:12px;line-height:1.8">已提供：桌面 PWA 基础、常点店铺展示、口味设置、本机记账、消费统计、CSV 导出。<br>待接入：闪购实时菜品与价格、自动读取订单、稳定的多店铺深链、服务端定时提醒。</p></div>
+</section>
+</main>
+<nav class="tabs"><div class="tabwrap">
+<button class="tab active" data-page="today" onclick="showPage('today',this)"><i>🍑</i>今天吃啥</button>
+<button class="tab" data-page="spend" onclick="showPage('spend',this)"><i>🧾</i>吃饭花销</button>
+<button class="tab" data-page="taste" onclick="showPage('taste',this)"><i>♡</i>我的口味</button>
+<button class="tab" data-page="home" onclick="showPage('home',this)"><i>＋</i>放桌面</button>
+</div></nav>
+<script>
+const STORE='jintianchitao_v2';
+const verifiedLink='https://m.tb.cn/h.jAgla5Q';
+const defaultShops=['黄饷咖喱蛋包饭','Super Model超模厨房','临榆炸鸡腿','杨国福麻辣烫','霸王茶姬'];
+let state=JSON.parse(localStorage.getItem(STORE)||'{}');
+state.orders=state.orders||[];state.prefs=state.prefs||{meal:20,week:170,spice:'香辣',cilantro:true,garlic:true};state.shopList=defaultShops;
+function persist(){localStorage.setItem(STORE,JSON.stringify(state));}
+function dateKey(d=new Date()){return d.toISOString().slice(0,10)}
+function parseDate(s){return new Date(s+'T12:00:00')}
+function monday(d){let x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
+function sum(list){return list.reduce((a,o)=>a+Number(o.price||0),0)}
+function money(n){return '¥'+Number(n).toFixed(2).replace(/\.00$/,'')}
+function render(){
+const now=new Date(),today=dateKey(),weekStart=dateKey(monday(now)),month=today.slice(0,7);
+const todays=state.orders.filter(o=>o.date===today),weekly=state.orders.filter(o=>o.date>=weekStart&&o.date<=today),monthly=state.orders.filter(o=>o.date.startsWith(month));
+[['todaySpend',sum(todays)],['weekSpend',sum(weekly)],['monthSpend',sum(monthly)],['sToday',sum(todays)],['sWeek',sum(weekly)],['sMonth',sum(monthly)]].forEach(([id,v])=>document.getElementById(id).textContent=money(v));
+document.getElementById('todayCount').textContent=todays.length+' 笔订单';document.getElementById('orderCount').textContent=state.orders.length+' 笔';document.getElementById('todayDate').textContent=now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'});
+document.getElementById('shops').innerHTML=defaultShops.map((s,i)=>'<div class="panel shop"><div class="shop-emoji">'+['🍛','🍳','🍗','🍲','🧋'][i]+'</div><div><strong>'+s+'</strong><small>常点店铺 · 菜单价格需以闪购页面为准</small></div><span class="tag">常点</span></div>').join('');
+document.getElementById('orders').innerHTML=state.orders.length?state.orders.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(o=>'<div class="order row"><div><strong>'+esc(o.name)+'</strong><small>'+o.date+'</small></div><span class="price">'+money(o.price)+'</span><button class="btn ghost small" onclick="removeOrder(\''+o.id+'\')">删除</button></div>').join(''):'<div class="empty">还没有记录，吃完第一顿就来记账吧 🍑</div>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showPage(name,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+name).classList.add('active');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===name));}
+function openVerified(){window.location.href=verifiedLink}
+function addOrder(){const name=document.getElementById('foodName').value.trim(),price=Number(document.getElementById('foodPrice').value),date=document.getElementById('foodDate').value||dateKey();if(!name||!Number.isFinite(price)||price<=0){alert('请填写吃了什么和正确金额');return}state.orders.push({id:Date.now().toString(),name,price,date});persist();document.getElementById('foodName').value='';document.getElementById('foodPrice').value='';render()}
+function removeOrder(id){state.orders=state.orders.filter(o=>o.id!==id);persist();render()}
+function clearOrders(){if(confirm('确定清空全部本机账单吗？此操作无法撤销。')){state.orders=[];persist();render()}}
+function savePrefs(){state.prefs={meal:Number(document.getElementById('budgetMeal').value)||20,week:Number(document.getElementById('budgetWeek').value)||170,spice:document.getElementById('spice').value,cilantro:document.getElementById('noCilantro').checked,garlic:document.getElementById('noGarlic').checked};persist();alert('口味设置已保存在本机 ♡')}
+function loadPrefs(){let p=state.prefs;document.getElementById('budgetMeal').value=p.meal;document.getElementById('budgetWeek').value=p.week;document.getElementById('spice').value=p.spice;document.getElementById('noCilantro').checked=p.cilantro;document.getElementById('noGarlic').checked=p.garlic}
+function setAvatar(e){let f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){alert('图片请控制在 5MB 以内');return}let r=new FileReader();r.onload=()=>{state.avatar=r.result;persist();drawAvatar()};r.readAsDataURL(f)}
+function drawAvatar(){document.getElementById('avatar').innerHTML=state.avatar?'<img alt="头像" src="'+state.avatar+'">':'🍑'}
+function resetAvatar(){delete state.avatar;persist();drawAvatar()}
+async function askNotify(){if(!('Notification'in window)){document.getElementById('notifyState').textContent='此浏览器不支持通知';return}let p=await Notification.requestPermission();document.getElementById('notifyState').textContent=p==='granted'?'已允许通知（尚无定时推送服务）':'未授权通知'}
+function exportCSV(){let rows=[['日期','内容','金额'],...state.orders.map(o=>[o.date,o.name,o.price])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='今天吃桃账单.csv';a.click();URL.revokeObjectURL(a.href)}
+document.getElementById('foodDate').value=dateKey();loadPrefs();drawAvatar();render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
