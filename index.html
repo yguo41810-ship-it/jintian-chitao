@@ -94,7 +94,7 @@ function pickToday(){
  const yesterdayShop=lastOrder?.shop||state.dailyPick[yesterday]||'';
  let pool=defaultShops.filter(shop=>shop!==yesterdayShop);
  if(!pool.length)pool=defaultShops;
- if(!state.dailyPick[today]||!pool.includes(state.dailyPick[today]))state.dailyPick[today]=pool[Math.floor(Math.random()*pool.length)];
+ if(!state.dailyPick[today]||!pool.includes(state.dailyPick[today])){state.dailyPick[today]=pool[Math.floor(Math.random()*pool.length)];persist();}
  return state.dailyPick[today];
 }
 function refreshPick(){
