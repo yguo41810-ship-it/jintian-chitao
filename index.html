@@ -159,10 +159,10 @@ function importOrdersFile(){
    const raw=String(reader.result||'').replace(/^\uFEFF/,'');
    const rows=parseCSV(raw);if(rows.length<2)throw new Error('文件没有可读取的数据行');
    const headers=rows[0].map(v=>String(v).trim());
-   const dateI=findCol(headers,['订单创建时间','创建时间','付款时间','下单时间','交易时间','日期']);
-   const nameI=findCol(headers,['商品名称','商品标题','宝贝标题','商品','内容','菜品']);
+   const dateI=findCol(headers,['订单创建时间','创建时间','付款时间','下单时间','下单日期','交易时间','日期']);
+   const nameI=findCol(headers,['商品名称','商品标题','宝贝标题','商品明细','商品','内容','菜品']);
    const shopI=findCol(headers,['店铺名称','店铺','商家名称','商家','卖家昵称']);
-   const priceI=findCol(headers,['实付款','实付金额','订单金额','支付金额','付款金额','金额','总金额']);
+   const priceI=findCol(headers,['订单实付款','实付款','实付金额','订单金额','支付金额','付款金额','金额','总金额']);
    const idI=findCol(headers,['订单编号','订单号','交易订单号','交易编号']);
    if(nameI<0||priceI<0)throw new Error('没识别到商品名称或实付款列。请确认文件包含表头，并使用 CSV 格式。');
    const imported=[];let skipped=0;
