@@ -25,12 +25,12 @@ h1{font-size:23px;margin:2px 0 5px;letter-spacing:-.5px}.lead{font-size:13px;col
 <header><div class="avatar" id="avatar">🍑</div><div><div class="brand">今天吃桃 <span>🍑</span></div><div class="sub">好好吃饭，桃气满满</div></div><div class="date" id="todayDate"></div></header>
 <section id="page-today" class="page active">
 <h1>今天想吃点什么？</h1><p class="lead">不纠结啦，帮你把选择变简单。</p>
-<div class="hero"><small>今日吃饭预算 · ¥20</small><h2>今天也要认真吃饭 ♡</h2><p>不吃香菜，不加蒜，香辣 / 中辣优先</p><button onclick="openVerified()">打开淘宝闪购入口 ↗</button></div>
+<div class="hero"><small>今日吃饭预算 · ¥20</small><h2>今天也要认真吃饭 ♡</h2><p>不吃香菜，不加蒜，香辣 / 中辣优先</p><button onclick="openVerified()">打开淘宝闪购频道 ↗</button></div>
 <div class="section"><h3>今天的花销</h3><span class="hint" id="todayCount">0 笔订单</span></div>
 <div class="grid"><div class="stat"><b id="todaySpend">¥0</b><span>今日已花</span></div><div class="stat"><b id="weekSpend">¥0</b><span>本周已花</span></div><div class="stat"><b id="monthSpend">¥0</b><span>本月已花</span></div></div>
 <div class="section"><h3>常点店铺</h3><span class="hint">口味收藏</span></div>
 <div id="shops"></div>
-<div class="note">目前展示的是你提供过的常点店铺名单，不会伪造实时菜单、菜品价格或优惠。点击上方入口会打开你之前验证过的淘宝闪购分享链接。</div>
+<div class="note">目前展示的是你提供过的常点店铺名单，不会伪造实时菜单、菜品价格或优惠。点击上方入口前往淘宝闪购通用频道；具体可见门店与价格以淘宝闪购当前地址页面为准。</div>
 </section>
 <section id="page-spend" class="page">
 <h1>吃饭花销</h1><p class="lead">先把每一餐记下来，账目才会越来越清楚。</p>
@@ -75,7 +75,7 @@ h1{font-size:23px;margin:2px 0 5px;letter-spacing:-.5px}.lead{font-size:13px;col
 </div></nav>
 <script>
 const STORE='jintianchitao_v2';
-const verifiedLink='https://m.tb.cn/h.jAgla5Q';
+const flashHomeLink='https://www.taobao.com/markets/flash/taobao-flash';
 const defaultShops=['黄饷咖喱蛋包饭','Super Model超模厨房','临榆炸鸡腿','杨国福麻辣烫','霸王茶姬'];
 let state=JSON.parse(localStorage.getItem(STORE)||'{}');
 state.orders=state.orders||[];state.prefs=state.prefs||{meal:20,week:170,spice:'香辣',cilantro:true,garlic:true};state.shopList=defaultShops;
@@ -96,7 +96,7 @@ document.getElementById('orders').innerHTML=state.orders.length?state.orders.sli
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showPage(name,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+name).classList.add('active');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===name));}
-function openVerified(){window.location.href=verifiedLink}
+function openVerified(){window.location.href=flashHomeLink}
 function addOrder(){const name=document.getElementById('foodName').value.trim(),price=Number(document.getElementById('foodPrice').value),date=document.getElementById('foodDate').value||dateKey();if(!name||!Number.isFinite(price)||price<=0){alert('请填写吃了什么和正确金额');return}state.orders.push({id:Date.now().toString(),name,price,date});persist();document.getElementById('foodName').value='';document.getElementById('foodPrice').value='';render()}
 function removeOrder(id){state.orders=state.orders.filter(o=>o.id!==id);persist();render()}
 function clearOrders(){if(confirm('确定清空全部本机账单吗？此操作无法撤销。')){state.orders=[];persist();render()}}
