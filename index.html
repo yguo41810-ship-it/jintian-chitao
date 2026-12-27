@@ -48,7 +48,7 @@ h1{font-size:23px;margin:2px 0 5px;letter-spacing:-.5px}.lead{font-size:13px;col
 </div>
 <div class="section"><h3>导入订单文件</h3><span class="hint">CSV / TXT</span></div>
 <div class="panel">
-<p class="muted" style="font-size:12px;line-height:1.7;margin-top:0">如果淘宝或账单工具能导出 CSV，可以在这里导入。会尝试识别订单日期、商品名称、店铺和实付款；无法识别的文件不会写入账单。</p>
+<p class="muted" style="font-size:12px;line-height:1.7;margin-top:0">如果淘宝或账单工具能导出 CSV，可以在这里导入。会优先识别实付款、订单日期、商品名称和店铺；缺少日期或金额的行会跳过，避免把旧订单误记成今天。</p>
 <div class="field"><label>选择订单文件（CSV / TXT）</label><input id="orderFile" type="file" accept=".csv,.txt,text/csv,text/plain"></div>
 <div id="importResult" class="muted" style="font-size:12px;line-height:1.7"></div>
 <div class="actions"><button class="btn light small" onclick="importOrdersFile()">读取并导入</button><button class="btn ghost small" onclick="document.getElementById('orderFile').value='';document.getElementById('importResult').textContent=''">清除选择</button></div>
@@ -149,7 +149,7 @@ function parseCSV(text){
  for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];if(ch==='"'&&quoted&&next==='"'){cell+='"';i++}else if(ch==='"'){quoted=!quoted}else if((ch===','||ch==='\t')&&!quoted){row.push(cell);cell=''}else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&next==='\n')i++;row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);row=[];cell=''}else cell+=ch}
  row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);return rows;
 }
-function findCol(headers,keys){return headers.findIndex(h=>keys.some(k=>String(h).replace(/[\s_：:（）()【】]/g,'').toLowerCase().includes(k)))}
+function findCol(headers,keys){const norm=v=>String(v).replace(/[\s_：:（）()【】]/g,'').toLowerCase();for(const k of keys){const i=headers.findIndex(h=>norm(h)===norm(k));if(i>=0)return i}for(const k of keys){const i=headers.findIndex(h=>norm(h).includes(norm(k)));if(i>=0)return i}return -1}
 function importOrdersFile(){
  const file=document.getElementById('orderFile').files[0],out=document.getElementById('importResult');
  if(!file){out.textContent='请先选择 CSV 或 TXT 文件。';return}
@@ -159,10 +159,10 @@ function importOrdersFile(){
    const raw=String(reader.result||'').replace(/^\uFEFF/,'');
    const rows=parseCSV(raw);if(rows.length<2)throw new Error('文件没有可读取的数据行');
    const headers=rows[0].map(v=>String(v).trim());
-   const dateI=findCol(headers,['订单创建时间','创建时间','付款时间','下单时间','下单日期','交易时间','日期']);
-   const nameI=findCol(headers,['商品名称','商品标题','宝贝标题','商品明细','商品','内容','菜品']);
+   const dateI=findCol(headers,['订单创建时间','创建时间','下单时间','下单日期','付款时间','交易时间','日期']);
+   const nameI=findCol(headers,['商品名称','商品标题','宝贝标题','商品明细','商品信息','商品','内容','菜品']);
    const shopI=findCol(headers,['店铺名称','店铺','商家名称','商家','卖家昵称']);
-   const priceI=findCol(headers,['订单实付款','实付款','实付金额','订单金额','支付金额','付款金额','金额','总金额']);
+   const priceI=findCol(headers,['订单实付款','买家实付款','实付款金额','实付款','实付金额','实际支付金额','支付金额','付款金额','订单金额','金额','总金额']);
    const idI=findCol(headers,['订单编号','订单号','交易订单号','交易编号']);
    if(nameI<0||priceI<0)throw new Error('没识别到商品名称或实付款列。请确认文件包含表头，并使用 CSV 格式。');
    const imported=[];let skipped=0;
@@ -170,11 +170,9 @@ function importOrdersFile(){
     const get=i=>i>=0?String(cells[i]??'').trim():'';
     let name=get(nameI),priceText=get(priceI).replace(/[￥¥,，元\s]/g,'');
     let price=Number(priceText);if(!name||!Number.isFinite(price)||price<=0){skipped++;continue}
-    let dateText=get(dateI),match=dateText.match(/(20\d{2})[-/.年](\d{1,2})[-/.月](\d{1,2})/);
-    let date=match?match[1]+'-'+String(match[2]).padStart(2,'0')+'-'+String(match[3]).padStart(2,'0'):dateKey();
-    let shop=get(shopI),orderNo=get(idI);
+    let dateText=get(dateI),match=dateText.match(/(20\d{2})[-/.年](\d{1,2})[-/.月](\d{1,2})/);\n    if(!match){skipped++;continue}\n    let date=match[1]+'-'+String(match[2]).padStart(2,'0')+'-'+String(match[3]).padStart(2,'0');\n    let shop=get(shopI),orderNo=get(idI);
     let signature=orderNo||[date,name,shop,price.toFixed(2)].join('|');
-    if(state.orders.some(o=>(o.importKey||[o.date,o.name,o.shop||'',Number(o.price).toFixed(2)].join('|'))===signature)){skipped++;continue}
+    const rowSignature=[date,name,shop,price.toFixed(2)].join('|');\n    if(state.orders.some(o=>(orderNo&&o.orderNo===orderNo)||(o.importKey&&o.importKey===signature)||[o.date,o.name,o.shop||'',Number(o.price).toFixed(2)].join('|')===rowSignature)){skipped++;continue}
     imported.push({id:'imp-'+Date.now()+'-'+Math.random().toString(36).slice(2),date,name,shop,price,orderNo,importKey:signature});
    }
    if(!imported.length){out.textContent='没有新增记录。可能文件格式未识别，或这些订单已导入。跳过 '+skipped+' 行。';return}
