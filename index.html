@@ -170,8 +170,10 @@ function importOrdersFile(){
     const get=i=>i>=0?String(cells[i]??'').trim():'';
     let name=get(nameI),priceText=get(priceI).replace(/[￥¥,，元\s]/g,'');
     let price=Number(priceText);if(!name||!Number.isFinite(price)||price<=0){skipped++;continue}
-    let dateText=get(dateI),match=dateText.match(/(20\d{2})[-/.年](\d{1,2})[-/.月](\d{1,2})/);\n    if(!match){skipped++;continue}
-    let date=match[1]+'-'+String(match[2]).padStart(2,'0')+'-'+String(match[3]).padStart(2,'0');\n    let shop=get(shopI),orderNo=get(idI);
+    let dateText=get(dateI),match=dateText.match(/(20\d{2})[-/.年](\d{1,2})[-/.月](\d{1,2})/);
+    if(!match){skipped++;continue}
+    let date=match[1]+'-'+String(match[2]).padStart(2,'0')+'-'+String(match[3]).padStart(2,'0');
+    let shop=get(shopI),orderNo=get(idI);
     let signature=orderNo||[date,name,shop,price.toFixed(2)].join('|');
     const rowSignature=[date,name,shop,price.toFixed(2)].join('|');
     if(state.orders.some(o=>(orderNo&&o.orderNo===orderNo)||(o.importKey&&o.importKey===signature)||[o.date,o.name,o.shop||'',Number(o.price).toFixed(2)].join('|')===rowSignature)){skipped++;continue}
